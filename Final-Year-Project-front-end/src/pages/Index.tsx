@@ -1,0 +1,121 @@
+import { Layout } from '@/components/layout';
+import { useMemo } from 'react';
+import { useProducts } from '@/hooks/useApi';
+import {
+  HeroCarousel,
+  ProductCarousel,
+  CategoryCarousel,
+  PromoBanners,
+  BigPromoBanner,
+  FeaturesBar,
+  TestimonialCarousel,
+  NewsletterSection,
+  TrendingSection,
+  InstagramFeed,
+} from '@/components/home';
+
+const Index = () => {
+  // Fetch products from database
+  const { products } = useProducts();
+
+  // Filter and organize products for different sections
+  const sectionProducts = useMemo(() => {
+    const featured = products.filter((p) => p.featured_dress);
+    const newest = products.length > 0 
+      ? [...products].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 8)
+      : [];
+    const women = products.filter((p) => p.dress_category?.startsWith('women')).slice(0, 8);
+    const men = products.filter((p) => p.dress_category?.startsWith('men')).slice(0, 8);
+    const sellers = products.filter((p) => p.stock && p.stock < 30).slice(0, 8);
+
+    return {
+      featured,
+      newest,
+      women,
+      men,
+      sellers
+    };
+  }, [products]);
+
+  return (
+    <Layout>
+      {/* Hero Carousel */}
+      <HeroCarousel />
+
+      {/* Features Bar */}
+      <FeaturesBar />
+
+      {/* Category Carousel */}
+      <CategoryCarousel />
+
+      {/* New Arrivals Carousel */}
+      <ProductCarousel
+        title="New Arrivals"
+        subtitle="Fresh from our latest collection"
+        products={sectionProducts.newest}
+        viewAllLink="/products?sort=newest"
+        viewAllText="Shop New"
+      />
+
+      {/* Promo Banners */}
+      <PromoBanners />
+
+      {/* Featured Products Carousel */}
+      <div className="bg-secondary/30">
+        <ProductCarousel
+          title="Featured Collection"
+          subtitle="Handpicked pieces for the discerning taste"
+          products={sectionProducts.featured}
+          viewAllLink="/products?featured=true"
+          viewAllText="View All Featured"
+        />
+      </div>
+
+      {/* Trending Section */}
+      <TrendingSection />
+
+      {/* Best Sellers Carousel */}
+      <ProductCarousel
+        title="Best Sellers"
+        subtitle="Our most-loved pieces"
+        products={sectionProducts.sellers}
+        viewAllLink="/products?sort=popular"
+        viewAllText="Shop Best Sellers"
+      />
+
+      {/* Big Promo Banner */}
+      <BigPromoBanner />
+
+      {/* Women's Collection Carousel */}
+      <ProductCarousel
+        title="Women's Edit"
+        subtitle="Elegant designs for every occasion"
+        products={sectionProducts.women}
+        viewAllLink="/products?category=women"
+        viewAllText="Shop Women"
+      />
+
+      {/* Men's Collection Carousel */}
+      <div className="bg-secondary/30">
+        <ProductCarousel
+          title="Men's Essentials"
+          subtitle="Timeless pieces, modern fit"
+          products={sectionProducts.men}
+          viewAllLink="/products?category=men"
+          viewAllText="Shop Men"
+        />
+      </div>
+
+      {/* Testimonials */}
+      <TestimonialCarousel />
+
+      {/* Newsletter */}
+      <NewsletterSection />
+
+      {/* Instagram Feed */}
+      <InstagramFeed />
+    </Layout>
+  );
+};
+
+export default Index;

@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pydantic
+python-dotenv
+requests
+sqlalchemy
+pandas
+numpy
+pytest
+pymongo
+passlib[bcrypt]==1.7.4
+bcrypt==3.2.0
+PyJWT
